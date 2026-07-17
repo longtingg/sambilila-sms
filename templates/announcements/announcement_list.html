@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}Announcements - Sambilila SMS{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3><i class="fas fa-bullhorn me-2"></i>Announcements</h3>
+        {% if user.role == 'admin' or user.role == 'teacher' %}
+        <a href="{% url 'announcements:announcement_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>New Announcement
+        </a>
+        {% endif %}
+    </div>
+
+    {% if announcements %}
+    {% for announcement in announcements %}
+    <div class="glass-card mb-3">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <h5>
+                    <span class="badge bg-{{ announcement.get_priority_color }} me-2">{{ announcement.priority }}</span>
+                    {{ announcement.title }}
+                </h5>
+                <p class="mb-2">{{ announcement.content }}</p>
+                <small class="text-muted">
+                    Posted by {{ announcement.author.get_full_name }} on {{ announcement.publish_date|date:"F d, Y H:i" }}
+                    {% if announcement.expiry_date %}
+                    | Expires: {{ announcement.expiry_date|date:"F d, Y" }}
+                    {% endif %}
+                </small>
+            </div>
+            {% if user.role == 'admin' or user == announcement.author %}
+            <a href="{% url 'announcements:announcement_update' announcement.id %}" class="btn btn-sm btn-warning">
+                <i class="fas fa-edit"></i>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="glass-card text-center">
+        <p>No announcements available</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

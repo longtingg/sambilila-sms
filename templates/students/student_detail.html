@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ student.user.get_full_name }} - Sambilila SMS{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="glass-card">
+                <h4><i class="fas fa-id-card me-2"></i>Student Information</h4>
+                <hr>
+                <p><strong>Name:</strong> {{ student.user.get_full_name }}</p>
+                <p><strong>Student ID:</strong> {{ student.student_id }}</p>
+                <p><strong>Class:</strong> {{ student.current_class.name|default:"Not Assigned" }}</p>
+                <p><strong>Gender:</strong> {{ student.get_gender_display }}</p>
+                <p><strong>Enrollment Date:</strong> {{ student.enrollment_date }}</p>
+                <p><strong>Email:</strong> {{ student.user.email }}</p>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="glass-card mb-4">
+                <h4><i class="fas fa-chart-line me-2"></i>Recent Grades</h4>
+                {% if grades %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Type</th>
+                                <th>Score</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for grade in grades %}
+                            <tr>
+                                <td>{{ grade.subject.name }}</td>
+                                <td>{{ grade.get_grade_type_display }}</td>
+                                <td>{{ grade.score }}%</td>
+                                <td>{{ grade.date_recorded }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No grades recorded</p>
+                {% endif %}
+            </div>
+
+            <div class="glass-card">
+                <h4><i class="fas fa-calendar-check me-2"></i>Recent Attendance</h4>
+                {% if attendance_records %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Subject</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for attendance in attendance_records %}
+                            <tr>
+                                <td>{{ attendance.date }}</td>
+                                <td>{{ attendance.subject.name }}</td>
+                                <td>
+                                    <span class="badge bg-{% if attendance.status == 'PRESENT' %}success{% elif attendance.status == 'ABSENT' %}danger{% else %}warning{% endif %}">
+                                        {{ attendance.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No attendance records</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

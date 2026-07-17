@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block title %}Attendance Report - Sambilila SMS{% endblock %}
+
+{% block content %}
+<div class="container">
+    {% if student %}
+    <div class="glass-card mb-4">
+        <h4><i class="fas fa-user me-2"></i>{{ student.user.get_full_name }}</h4>
+        <p class="mb-1"><strong>Student ID:</strong> {{ student.student_id }}</p>
+        <p class="mb-1"><strong>Class:</strong> {{ student.current_class.get_full_name }}</p>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-calendar"></i>
+                </div>
+                <div class="stat-value">{{ total_days }}</div>
+                <div class="stat-label">Total Days</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-value">{{ present_days }}</div>
+                <div class="stat-label">Present Days</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-percentage"></i>
+                </div>
+                <div class="stat-value">{{ attendance_percentage|floatformat:1 }}%</div>
+                <div class="stat-label">Attendance Rate</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-card">
+        <h5 class="mb-3">Daily Attendance Records</h5>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Arrival Time</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for attendance in daily_attendances %}
+                    <tr>
+                        <td>{{ attendance.date|date:"M d, Y" }}</td>
+                        <td>
+                            {% if attendance.is_present %}
+                            <span class="badge bg-success">Present</span>
+                            {% else %}
+                            <span class="badge bg-danger">Absent</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ attendance.arrival_time|default:"-" }}</td>
+                        <td>{{ attendance.remarks|default:"-" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center">No attendance records found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="glass-card text-center">
+        <h4>Select a student to view attendance</h4>
+        {% if user.role == 'admin' or user.role == 'teacher' %}
+        <form method="get" class="mt-3">
+            <div class="row">
+                <div class="col-md-8">
+                    <select name="student" class="form-control">
+                        <option value="">Choose Student</option>
+                        {% for s in all_students %}
+                        <option value="{{ s.id }}">{{ s.user.get_full_name }} ({{ s.student_id }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search me-2"></i>View Report
+                    </button>
+                </div>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Login - Sambilila SMS{% endblock %}
+
+{% block extra_css %}
+<style>
+    .login-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .login-card {
+        width: 100%;
+        max-width: 450px;
+        padding: 2.5rem;
+    }
+
+    .login-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .login-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        background: var(--primary-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    /* Quote Carousel */
+    .quote-carousel {
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        border: 1px solid var(--glass-border);
+    }
+
+    .quote-text {
+        font-style: italic;
+        color: rgba(255, 255, 255, 0.9);
+        margin-bottom: 0.5rem;
+        font-size: 1rem;
+    }
+
+    .quote-author {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .carousel-indicators {
+        position: relative;
+        margin-top: 1rem;
+    }
+
+    .carousel-indicators button {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.3);
+        border: none;
+        margin: 0 3px;
+    }
+
+    .carousel-indicators button.active {
+        background: #667eea;
+    }
+
+    .student-info {
+        text-align: center;
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--glass-border);
+    }
+
+    .student-info p {
+        color: rgba(255, 255, 255, 0.6);
+        margin-bottom: 0.25rem;
+        font-size: 0.85rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-card glass-card">
+        <div class="login-header">
+            <h1>Sambilila SMS</h1>
+            <p class="text-muted">School Management System</p>
+        </div>
+
+        <!-- Quote Carousel - Zambian Leaders & Scholars -->
+        <div id="quoteCarousel" class="carousel slide quote-carousel" data-bs-ride="carousel">
+            <div class="carousel-inner">
+                <div class="carousel-item active">
+                    <p class="quote-text">"Education is the most powerful weapon which you can use to change the world."</p>
+                    <p class="quote-author">- Dr. Kenneth Kaunda, First President of Zambia</p>
+                </div>
+                <div class="carousel-item">
+                    <p class="quote-text">"One Zambia, One Nation - united in our pursuit of knowledge and excellence."</p>
+                    <p class="quote-author">- Dr. Kenneth Kaunda</p>
+                </div>
+                <div class="carousel-item">
+                    <p class="quote-text">"The future of our nation lies in the education of our youth and the wisdom of our elders."</p>
+                    <p class="quote-author">- Dr. Levy Mwanawasa, Third President of Zambia</p>
+                </div>
+                <div class="carousel-item">
+                    <p class="quote-text">"Development is about people, and education is the key to unlocking human potential."</p>
+                    <p class="quote-author">- Mr. Rupiah Banda, Fourth President of Zambia</p>
+                </div>
+                <div class="carousel-item">
+                    <p class="quote-text">"Knowledge is the bridge between dreams and achievement."</p>
+                    <p class="quote-author">- Mrs. Inonge Wina, First Female Vice President of Zambia</p>
+                </div>
+                <div class="carousel-item">
+                    <p class="quote-text">"A nation's greatest resource is the minds of its children."</p>
+                    <p class="quote-author">- Prof. Nkandu Luo, Scholar & Former Minister of Education</p>
+                </div>
+            </div>
+            <div class="carousel-indicators">
+                <button type="button" data-bs-target="#quoteCarousel" data-bs-slide-to="0" class="active"></button>
+                <button type="button" data-bs-target="#quoteCarousel" data-bs-slide-to="1"></button>
+                <button type="button" data-bs-target="#quoteCarousel" data-bs-slide-to="2"></button>
+                <button type="button" data-bs-target="#quoteCarousel" data-bs-slide-to="3"></button>
+                <button type="button" data-bs-target="#quoteCarousel" data-bs-slide-to="4"></button>
+                <button type="button" data-bs-target="#quoteCarousel" data-bs-slide-to="5"></button>
+            </div>
+        </div>
+
+        <!-- Login Form -->
+        <form method="post">
+            {% csrf_token %}
+            {{ form|crispy }}
+
+            <button type="submit" class="btn btn-primary w-100 mt-3">
+                <i class="fas fa-sign-in-alt me-2"></i>Login
+            </button>
+        </form>
+
+        <div class="student-info">
+            <p><strong>Student:</strong> Musonda Chawe | <strong>ID:</strong> 24409104688</p>
+            <p><strong>College:</strong> Evelyn Hone College of Applied Arts and Commerce</p>
+            <p><strong>Course:</strong> Computer Security | <strong>Lecturer:</strong> Miss Mulenga M</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Auto-advance carousel every 5 seconds
+    var myCarousel = document.getElementById('quoteCarousel');
+    var carousel = new bootstrap.Carousel(myCarousel, {
+        interval: 5000,
+        wrap: true
+    });
+</script>
+{% endblock %}

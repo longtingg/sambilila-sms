@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Return Book - Sambilila SMS{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="glass-card text-center">
+                <h3 class="mb-4"><i class="fas fa-undo me-2"></i>Return Book</h3>
+
+                <div class="mb-4">
+                    <h5>{{ borrowing.book.title }}</h5>
+                    <p class="mb-1"><strong>Borrower:</strong> {{ borrowing.borrower.user.get_full_name }}</p>
+                    <p class="mb-1"><strong>Borrowed:</strong> {{ borrowing.borrowed_date|date:"F d, Y" }}</p>
+                    <p class="mb-1"><strong>Due Date:</strong> {{ borrowing.due_date|date:"F d, Y" }}</p>
+
+                    {% if borrowing.due_date < today %}
+                    <div class="alert alert-warning mt-3">
+                        <p class="mb-1">This book is overdue by {{ borrowing.due_date|timesince:today }}</p>
+                        <p class="mb-0"><strong>Fine Amount:</strong> K{{ borrowing.calculate_fine }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-check me-2"></i>Confirm Return
+                    </button>
+                    <a href="{% url 'library:borrowing_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-times me-2"></i>Cancel
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

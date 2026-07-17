@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}Report Card - {{ student.user.get_full_name }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="glass-card mb-4">
+        <div class="text-center mb-4">
+            <h3>Sambilila School Management System</h3>
+            <h4>Student Report Card</h4>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <p><strong>Student Name:</strong> {{ student.user.get_full_name }}</p>
+                <p><strong>Student ID:</strong> {{ student.student_id }}</p>
+                <p><strong>Class:</strong> {{ student.current_class.get_full_name }}</p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Term:</strong> {{ report_card.get_term_display }}</p>
+                <p><strong>Year:</strong> {{ report_card.year }}</p>
+                <p><strong>Average Score:</strong> {{ report_card.average_score|floatformat:2 }}%</p>
+                {% if report_card.rank %}
+                <p><strong>Class Rank:</strong> {{ report_card.rank }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Subject</th>
+                        <th>Test</th>
+                        <th>Assignment</th>
+                        <th>Mid-Term</th>
+                        <th>Final</th>
+                        <th>Average</th>
+                        <th>Grade</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for subject_data in grades %}
+                    <tr>
+                        <td>{{ subject_data.subject.name }}</td>
+                        <td>{{ subject_data.test_score|default:"-" }}</td>
+                        <td>{{ subject_data.assignment_score|default:"-" }}</td>
+                        <td>{{ subject_data.midterm_score|default:"-" }}</td>
+                        <td>{{ subject_data.final_score|default:"-" }}</td>
+                        <td>{{ subject_data.average|floatformat:1 }}%</td>
+                        <td>
+                            <span class="badge bg-{% if subject_data.grade == 'A' %}success{% elif subject_data.grade == 'F' %}danger{% else %}warning{% endif %}">
+                                {{ subject_data.grade }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center">No grades recorded for this term</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if report_card.class_teacher_remarks %}
+        <div class="mt-3">
+            <strong>Class Teacher's Remarks:</strong>
+            <p>{{ report_card.class_teacher_remarks }}</p>
+        </div>
+        {% endif %}
+
+        {% if report_card.head_teacher_remarks %}
+        <div class="mt-3">
+            <strong>Head Teacher's Remarks:</strong>
+            <p>{{ report_card.head_teacher_remarks }}</p>
+        </div>
+        {% endif %}
+
+        <div class="text-center mt-4">
+            <button onclick="window.print()" class="btn btn-primary">
+                <i class="fas fa-print me-2"></i>Print Report Card
+            </button>
+            <a href="{% url 'dashboard' %}" class="btn btn-secondary">
+                <i class="fas fa-home me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

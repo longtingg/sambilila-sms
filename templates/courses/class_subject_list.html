@@ -1,0 +1,63 @@
+class_subject_list.html{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ class_obj.name }} Subjects - Sambilila SMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h3 class="mb-4"><i class="fas fa-book-open me-2"></i>{{ class_obj.get_full_name }} - Subjects</h3>
+
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="glass-card">
+                <h5>Assign New Subject</h5>
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <button type="submit" class="btn btn-primary mt-2">
+                        <i class="fas fa-plus me-2"></i>Assign Subject
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="glass-card">
+                <h5>Assigned Subjects</h5>
+                {% if class_subjects %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Subject</th>
+                                <th>Code</th>
+                                <th>Teacher</th>
+                                <th>Periods/Week</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cs in class_subjects %}
+                            <tr>
+                                <td>{{ cs.subject.name }}</td>
+                                <td>{{ cs.subject.code }}</td>
+                                <td>{{ cs.get_teacher_name }}</td>
+                                <td>{{ cs.periods_per_week }}</td>
+                                <td>
+                                    <a href="{% url 'courses:class_subject_delete' cs.id %}" class="btn btn-sm btn-danger">
+                                        <i class="fas fa-times"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No subjects assigned to this class</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

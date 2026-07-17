@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}404 Not Found - Sambilila SMS{% endblock %}
+
+{% block content %}
+<div class="container text-center py-5">
+    <div class="glass-card">
+        <h1 class="display-1 text-info">404</h1>
+        <h2><i class="fas fa-search me-2"></i>Page Not Found</h2>
+        <p class="lead">The page you are looking for does not exist or has been moved.</p>
+        <a href="{% url 'dashboard' %}" class="btn btn-primary">
+            <i class="fas fa-home me-2"></i>Back to Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}

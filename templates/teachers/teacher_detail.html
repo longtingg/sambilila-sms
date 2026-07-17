@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ teacher.user.get_full_name }} - Sambilila SMS{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="glass-card">
+                <h4><i class="fas fa-id-card me-2"></i>Teacher Information</h4>
+                <hr>
+                <p><strong>Name:</strong> {{ teacher.user.get_full_name }}</p>
+                <p><strong>Employee ID:</strong> {{ teacher.employee_id }}</p>
+                <p><strong>Qualification:</strong> {{ teacher.get_qualification_display }}</p>
+                <p><strong>Specialization:</strong> {{ teacher.specialization }}</p>
+                <p><strong>Experience:</strong> {{ teacher.teaching_experience_years }} years</p>
+                <p><strong>Joining Date:</strong> {{ teacher.joining_date }}</p>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="glass-card mb-4">
+                <h4><i class="fas fa-book me-2"></i>Teaching Subjects</h4>
+                {% if teaching_subjects %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Class</th>
+                                <th>Subject</th>
+                                <th>Periods/Week</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cs in teaching_subjects %}
+                            <tr>
+                                <td>{{ cs.class_obj.name }}</td>
+                                <td>{{ cs.subject.name }}</td>
+                                <td>{{ cs.periods_per_week }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No subjects assigned</p>
+                {% endif %}
+            </div>
+
+            <div class="glass-card">
+                <h4><i class="fas fa-door-open me-2"></i>Managed Classes</h4>
+                {% if managed_classes %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Class</th>
+                                <th>Stream</th>
+                                <th>Students</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for class in managed_classes %}
+                            <tr>
+                                <td>{{ class.name }}</td>
+                                <td>{{ class.stream }}</td>
+                                <td>{{ class.get_current_students_count }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No classes managed</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

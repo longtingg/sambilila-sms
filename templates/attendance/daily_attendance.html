@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}Daily Attendance Register - Sambilila SMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h3 class="mb-4"><i class="fas fa-calendar-alt me-2"></i>Daily Attendance Register</h3>
+
+    <div class="glass-card mb-4">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <select name="class" class="form-control" onchange="this.form.submit()">
+                    <option value="">Select Class</option>
+                    {% for class in classes %}
+                    <option value="{{ class.id }}" {% if request.GET.class == class.id|stringformat:"s" %}selected{% endif %}>
+                        {{ class.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <input type="date" name="date" class="form-control" value="{{ date|date:'Y-m-d' }}" onchange="this.form.submit()">
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-search me-2"></i>Load Register
+                </button>
+            </div>
+        </form>
+    </div>
+
+    {% if request.GET.class %}
+    <form method="post" class="glass-card">
+        {% csrf_token %}
+        <input type="hidden" name="date" value="{{ date|date:'Y-m-d' }}">
+
+        <div class="d-flex justify-content-between mb-3">
+            <h5>Mark Attendance - {{ date|date:"F d, Y" }}</h5>
+            <div>
+                <button type="button" class="btn btn-success btn-sm" onclick="markAll(true)">All Present</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="markAll(false)">All Absent</button>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Present</th>
+                        <th>Arrival Time</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for field in form %}
+                    {% if 'present' in field.name %}
+                    <tr>
+                        <td>{{ field.label_tag }}</td>
+                        <td>
+                            <div class="form-check form-switch">
+                                {{ field }}
+                            </div>
+                        </td>
+                        <td>
+                            <input type="time" name="arrival_{{ field.name|cut:'present_' }}" class="form-control">
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-3">
+            <i class="fas fa-save me-2"></i>Save Attendance
+        </button>
+    </form>
+    {% endif %}
+</div>
+
+{% block extra_js %}
+<script>
+function markAll(present) {
+    const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = present;
+    });
+}
+</script>
+{% endblock %}
+{% endblock %}

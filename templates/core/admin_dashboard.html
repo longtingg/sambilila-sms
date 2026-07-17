@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - Sambilila SMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard</h2>
+        <span class="badge bg-primary">Welcome, {{ user.get_full_name }}</span>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <div class="stat-value">{{ total_students }}</div>
+                <div class="stat-label">Total Students</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                </div>
+                <div class="stat-value">{{ total_teachers }}</div>
+                <div class="stat-label">Total Teachers</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-school"></i>
+                </div>
+                <div class="stat-value">{{ total_classes }}</div>
+                <div class="stat-label">Active Classes</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-book"></i>
+                </div>
+                <div class="stat-value">{{ total_subjects }}</div>
+                <div class="stat-label">Subjects</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Second Row Stats -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <div class="stat-value">{{ present_today }}</div>
+                <div class="stat-label">Present Today</div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-book-reader"></i>
+                </div>
+                <div class="stat-value">{{ total_books }}</div>
+                <div class="stat-label">Library Books</div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="stat-card">
+                <div class="stat-icon">
+                    <i class="fas fa-hand-holding"></i>
+                </div>
+                <div class="stat-value">{{ books_borrowed }}</div>
+                <div class="stat-label">Books Borrowed</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Quick Actions -->
+        <div class="col-md-3 mb-4">
+            <div class="glass-card">
+                <h5 class="mb-3"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+                <div class="d-grid gap-2">
+                    <a href="{% url 'students:student_create' %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-user-plus me-2"></i>Add Student
+                    </a>
+                    <a href="{% url 'teachers:teacher_create' %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-user-plus me-2"></i>Add Teacher
+                    </a>
+                    <a href="{% url 'courses:class_create' %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus-circle me-2"></i>Create Class
+                    </a>
+                    <a href="{% url 'announcements:announcement_create' %}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-bullhorn me-2"></i>New Announcement
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Payments -->
+        <div class="col-md-4 mb-4">
+            <div class="glass-card">
+                <h5 class="mb-3"><i class="fas fa-money-bill-wave me-2"></i>Recent Payments</h5>
+                {% if recent_payments %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for payment in recent_payments %}
+                            <tr>
+                                <td>{{ payment.student.user.get_full_name }}</td>
+                                <td>K{{ payment.amount_paid }}</td>
+                                <td>{{ payment.payment_date|date:"M d" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No recent payments</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Recent Announcements -->
+        <div class="col-md-5 mb-4">
+            <div class="glass-card">
+                <h5 class="mb-3"><i class="fas fa-bullhorn me-2"></i>Recent Announcements</h5>
+                {% if announcements %}
+                {% for announcement in announcements %}
+                <div class="mb-3 pb-2 border-bottom border-light">
+                    <h6 class="mb-1">
+                        <span class="badge bg-{{ announcement.get_priority_color }} me-2">{{ announcement.priority }}</span>
+                        {{ announcement.title }}
+                    </h6>
+                    <small class="text-muted">
+                        By {{ announcement.author.get_full_name }} | {{ announcement.publish_date|date:"M d, Y" }}
+                    </small>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted">No announcements</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activities -->
+    <div class="row">
+        <div class="col-12">
+            <div class="glass-card">
+                <h5 class="mb-3"><i class="fas fa-history me-2"></i>Recent Activities</h5>
+                {% if recent_activities %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Action</th>
+                                <th>Description</th>
+                                <th>Time</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for activity in recent_activities %}
+                            <tr>
+                                <td>{{ activity.user.username|default:"System" }}</td>
+                                <td><span class="badge bg-info">{{ activity.action }}</span></td>
+                                <td>{{ activity.description }}</td>
+                                <td><small>{{ activity.timestamp|date:"M d, H:i" }}</small></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No recent activities</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

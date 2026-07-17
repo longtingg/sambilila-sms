@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Subjects - Sambilila SMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3><i class="fas fa-book me-2"></i>Subjects</h3>
+        <a href="{% url 'courses:subject_create' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Add Subject
+        </a>
+    </div>
+
+    <div class="glass-card mb-4">
+        <form method="get" class="row g-3">
+            <div class="col-md-4">
+                <select name="category" class="form-control">
+                    <option value="">All Categories</option>
+                    <option value="STEM" {% if request.GET.category == 'STEM' %}selected{% endif %}>STEM</option>
+                    <option value="REGULAR" {% if request.GET.category == 'REGULAR' %}selected{% endif %}>Regular</option>
+                    <option value="COMMON" {% if request.GET.category == 'COMMON' %}selected{% endif %}>Common</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-filter me-2"></i>Filter
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <div class="glass-card">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Credits</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for subject in subjects %}
+                    <tr>
+                        <td>{{ subject.code }}</td>
+                        <td>{{ subject.name }}</td>
+                        <td><span class="badge bg-info">{{ subject.category }}</span></td>
+                        <td>{{ subject.credits }}</td>
+                        <td>
+                            {% if subject.is_active %}
+                            <span class="badge bg-success">Active</span>
+                            {% else %}
+                            <span class="badge bg-danger">Inactive</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center">No subjects found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
