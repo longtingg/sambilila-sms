@@ -6,6 +6,8 @@ A comprehensive web-based school management system for Zambian secondary schools
 ## 🌐 Live Demo
 **URL:** [https://encrypted.pythonanywhere.com](https://encrypted.pythonanywhere.com)
 
+> The repository is the source of truth for the deployable Django application. Set deployment secrets through environment variables or the PythonAnywhere WSGI environment; do not commit them to Git.
+
 ## 📋 Features
 
 ### 8 Integrated Modules
@@ -59,15 +61,15 @@ sambilila_core/
 
 🎨 UI Features
 
-    Dark animated gradient background
+    Apple-inspired whitespace, typography, and focused navigation
 
-    Glass-morphism card design
+    Deep-plum workspace shell with maize and copper accents inspired by contemporary African digital products
 
-    Responsive layout (mobile-friendly)
+    Responsive sidebar-to-mobile navigation for phone, tablet, and desktop layouts
 
-    Quote carousel with Zambian leaders
+    Role-specific dashboards with calm metric cards, quick actions, announcements, finance, library, and audit snapshots
 
-    Role-specific dashboards
+    Lightweight JavaScript enhancements plus a small progressive React quick-actions widget
 
     Custom error pages (403, 404, 500)
 
@@ -138,7 +140,7 @@ The Sambilila School Management System is a comprehensive web-based platform des
 
 The development journey involved significant troubleshooting and problem-solving, including package compatibility issues with Python 3.13, database field naming conflicts with encrypted properties, and deployment configuration challenges. Despite these obstacles, the system successfully implements all required modules with five mandatory security features: robust authentication with account lockout, AES-256-CBC encryption for sensitive data, role-based access control, comprehensive input validation, and blockchain-style audit logging.
 
-The final product features a modern glass-morphism user interface with animated backgrounds, role-specific dashboards, and complete CRUD functionality across eight integrated modules including Student Registration, Teacher Management, Class & Subject Management, Gradebook, Attendance Tracking, Communications, Fee Management, and Library Management.
+The refreshed product features a responsive editorial interface with Apple-inspired restraint, deep-plum and warm maize/copper accents, role-specific dashboards, and complete CRUD functionality across eight integrated modules including Student Registration, Teacher Management, Class & Subject Management, Gradebook, Attendance Tracking, Communications, Fee Management, and Library Management.
 
 ---
 
@@ -832,3 +834,15 @@ I, **Musonda Chawe** (Student ID: 24409104688), hereby declare that this project
 
 **Total: 11 encrypted fields across 5 models**
 
+
+
+## PythonAnywhere deployment checklist
+
+1. Clone or pull the repository into the PythonAnywhere project directory and create a virtual environment using the Python version supported by the account.
+2. Install dependencies with `pip install -r requirements.txt`.
+3. Configure `SECRET_KEY`, `ENCRYPTION_KEY`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `DB_PATH`, and the secure-cookie settings in the PythonAnywhere environment. Keep `DEBUG=False` in production.
+4. Run `python manage.py migrate` to apply the committed schema history, then run `python manage.py collectstatic --noinput`.
+5. Point the PythonAnywhere Web app WSGI configuration at `sambilila_core.wsgi.application`, set the project path on `sys.path`, and reload the web app.
+6. Verify `/accounts/login/`, `/dashboard/`, `/students/`, `/attendance/`, `/grades/`, `/fees/structures/`, and `/library/books/` after reload. The repository includes dashboard regression coverage; run `python manage.py test` before each release.
+
+The settings now use a portable SQLite default at `BASE_DIR / 'db.sqlite3'`, while allowing PythonAnywhere to provide an explicit `DB_PATH`. Generated migrations are intentionally version-controlled because a fresh deployment must be able to reproduce the schema.

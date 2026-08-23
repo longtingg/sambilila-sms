@@ -1,185 +1,37 @@
 {% extends 'base.html' %}
 
-{% block title %}Teacher Dashboard - Sambilila SMS{% endblock %}
+{% block title %}Teacher workspace · Sambilila{% endblock %}
+{% block page_kicker %}Teacher workspace{% endblock %}
 
 {% block content %}
-<div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2><i class="fas fa-chalkboard-teacher me-2"></i>Teacher Dashboard</h2>
-        <span class="badge bg-primary">Welcome, {{ user.get_full_name }}</span>
+<div class="dashboard-hero">
+    <div><span class="eyebrow">Teaching workspace · {{ today|date:"j F Y" }}</span><h1>Make today count, {{ user.first_name|default:user.username }}.</h1><p>Your classes, registers, and assessment work in one focused view.</p></div>
+    <div class="hero-meta"><strong>{{ student_count|default:0 }}</strong><span>learners across your active classes</span></div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-icon"><i class="fa-solid fa-people-group"></i></div><div class="stat-value">{{ class_count|default:0 }}</div><div class="stat-label">My classes</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-icon"><i class="fa-solid fa-book-open"></i></div><div class="stat-value">{{ subject_count|default:0 }}</div><div class="stat-label">Teaching assignments</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-icon"><i class="fa-solid fa-user-graduate"></i></div><div class="stat-value">{{ student_count|default:0 }}</div><div class="stat-label">Learners supported</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-icon"><i class="fa-solid fa-clipboard-check"></i></div><div class="stat-value">{{ today_attendance.count|default:0 }}</div><div class="stat-label">Registers today</div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <section class="glass-card h-100"><div class="d-flex justify-content-between align-items-start mb-3"><div><span class="section-label">Your timetable</span><h5 class="mt-1 mb-0">My classes</h5></div><a class="small text-decoration-underline" href="{% url 'courses:class_list' %}">All classes</a></div>
+        {% if my_classes %}<div class="class-list">{% for class in my_classes %}<a class="class-row" href="{% url 'courses:class_subject_list' class.id %}"><span class="class-avatar">{{ class.grade }}</span><span><strong>{{ class.name }}</strong><small>{{ class.get_current_students_count }} learners · {{ class.room_number|default:'Room TBC' }}</small></span><i class="fa-solid fa-arrow-up-right-from-square"></i></a>{% endfor %}</div>{% else %}<div class="empty-state"><i class="fa-solid fa-people-group"></i><p>No classes assigned yet.</p></div>{% endif %}</section>
     </div>
-
-    <!-- Statistics Cards -->
-    <div class="row mb-4">
-        <div class="col-md-3 col-sm-6 mb-3">
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <i class="fas fa-school"></i>
-                </div>
-                <div class="stat-value">{{ class_count }}</div>
-                <div class="stat-label">My Classes</div>
-            </div>
-        </div>
-        <div class="col-md-3 col-sm-6 mb-3">
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <i class="fas fa-book"></i>
-                </div>
-                <div class="stat-value">{{ subject_count }}</div>
-                <div class="stat-label">My Subjects</div>
-            </div>
-        </div>
-        <div class="col-md-3 col-sm-6 mb-3">
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <i class="fas fa-user-graduate"></i>
-                </div>
-                <div class="stat-value">{{ student_count }}</div>
-                <div class="stat-label">Students</div>
-            </div>
-        </div>
-        <div class="col-md-3 col-sm-6 mb-3">
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <i class="fas fa-calendar-check"></i>
-                </div>
-                <div class="stat-value">{{ today_attendance.count }}</div>
-                <div class="stat-label">Today's Attendance</div>
-            </div>
-        </div>
+    <div class="col-lg-7">
+        <section class="glass-card h-100"><div class="d-flex justify-content-between align-items-start mb-3"><div><span class="section-label">Assessment pulse</span><h5 class="mt-1 mb-0">Recent grades</h5></div><a class="small text-decoration-underline" href="{% url 'grades:grade_list' %}">Gradebook</a></div>
+        {% if recent_grades %}<div class="table-responsive"><table class="table table-hover"><thead><tr><th>Learner</th><th>Subject</th><th>Score</th><th>Recorded</th></tr></thead><tbody>{% for grade in recent_grades %}<tr><td><strong>{{ grade.student.user.get_full_name }}</strong></td><td>{{ grade.subject.code }}</td><td><span class="badge bg-{% if grade.score >= 70 %}success{% elif grade.score >= 50 %}warning{% else %}danger{% endif %}">{{ grade.score }}%</span></td><td class="text-muted">{{ grade.date_recorded|date:"j M" }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state"><i class="fa-solid fa-chart-line"></i><p>No grades recorded yet.</p><a class="btn btn-primary btn-sm" href="{% url 'grades:grade_create' %}">Record a grade</a></div>{% endif %}</section>
     </div>
-
-    <div class="row">
-        <!-- My Classes -->
-        <div class="col-md-4 mb-4">
-            <div class="glass-card">
-                <h5 class="mb-3"><i class="fas fa-door-open me-2"></i>My Classes</h5>
-                {% if my_classes %}
-                <div class="list-group">
-                    {% for class in my_classes %}
-                    <a href="{% url 'courses:class_subject_list' class.id %}" class="list-group-item list-group-item-action glass-card mb-2">
-                        <div class="d-flex justify-content-between align-items-center">
-                            <div>
-                                <h6 class="mb-1">{{ class.get_full_name }}</h6>
-                                <small>{{ class.get_current_students_count }} students</small>
-                            </div>
-                            <i class="fas fa-arrow-right"></i>
-                        </div>
-                    </a>
-                    {% endfor %}
-                </div>
-                {% else %}
-                <p class="text-muted">No classes assigned</p>
-                {% endif %}
-            </div>
-        </div>
-
-        <!-- My Subjects -->
-        <div class="col-md-4 mb-4">
-            <div class="glass-card">
-                <h5 class="mb-3"><i class="fas fa-book-open me-2"></i>My Subjects</h5>
-                {% if my_subjects %}
-                <div class="list-group">
-                    {% for subject in my_subjects %}
-                    <div class="list-group-item glass-card mb-2">
-                        <h6 class="mb-1">{{ subject.subject.name }}</h6>
-                        <small>{{ subject.class_obj.name }} | {{ subject.periods_per_week }} periods/week</small>
-                    </div>
-                    {% endfor %}
-                </div>
-                {% else %}
-                <p class="text-muted">No subjects assigned</p>
-                {% endif %}
-            </div>
-        </div>
-
-        <!-- Recent Grades -->
-        <div class="col-md-4 mb-4">
-            <div class="glass-card">
-                <h5 class="mb-3"><i class="fas fa-chart-line me-2"></i>Recent Grades</h5>
-                {% if recent_grades %}
-                <div class="table-responsive">
-                    <table class="table table-sm">
-                        <thead>
-                            <tr>
-                                <th>Student</th>
-                                <th>Subject</th>
-                                <th>Score</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for grade in recent_grades %}
-                            <tr>
-                                <td>{{ grade.student.user.get_full_name }}</td>
-                                <td>{{ grade.subject.code }}</td>
-                                <td>
-                                    <span class="badge bg-{{ grade.get_grade_letter|yesno:'success,warning,danger' }}">
-                                        {{ grade.score }}%
-                                    </span>
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-                {% else %}
-                <p class="text-muted">No grades recorded yet</p>
-                {% endif %}
-                <a href="{% url 'grades:grade_create' %}" class="btn btn-primary btn-sm mt-2">
-                    <i class="fas fa-plus me-2"></i>Record Grade
-                </a>
-            </div>
-        </div>
+    <div class="col-lg-6">
+        <section class="glass-card h-100"><div class="d-flex justify-content-between align-items-start mb-3"><div><span class="section-label">Daily rhythm</span><h5 class="mt-1 mb-0">Teaching assignments</h5></div><a class="small text-decoration-underline" href="{% url 'courses:subject_list' %}">Subjects</a></div>{% if my_subjects %}<div class="assignment-grid">{% for assignment in my_subjects %}<div class="assignment-card"><strong>{{ assignment.subject.name }}</strong><span>{{ assignment.class_obj.name }}</span><small>{{ assignment.periods_per_week }} periods / week</small></div>{% endfor %}</div>{% else %}<div class="empty-state"><i class="fa-solid fa-book-open"></i><p>No subjects assigned yet.</p></div>{% endif %}</section>
     </div>
-
-    <!-- Quick Actions & Announcements -->
-    <div class="row">
-        <div class="col-md-6 mb-4">
-            <div class="glass-card">
-                <h5 class="mb-3"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
-                <div class="row">
-                    <div class="col-6 mb-2">
-                        <a href="{% url 'grades:grade_bulk_create' %}" class="btn btn-primary btn-sm w-100">
-                            <i class="fas fa-layer-group me-2"></i>Bulk Grades
-                        </a>
-                    </div>
-                    <div class="col-6 mb-2">
-                        <a href="{% url 'attendance:attendance_bulk_create' %}" class="btn btn-primary btn-sm w-100">
-                            <i class="fas fa-clipboard-check me-2"></i>Take Attendance
-                        </a>
-                    </div>
-                    <div class="col-6 mb-2">
-                        <a href="{% url 'announcements:announcement_create' %}" class="btn btn-primary btn-sm w-100">
-                            <i class="fas fa-bullhorn me-2"></i>Announcement
-                        </a>
-                    </div>
-                    <div class="col-6 mb-2">
-                        <a href="{% url 'attendance:daily_attendance' %}" class="btn btn-primary btn-sm w-100">
-                            <i class="fas fa-calendar me-2"></i>Daily Register
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-6 mb-4">
-            <div class="glass-card">
-                <h5 class="mb-3"><i class="fas fa-bullhorn me-2"></i>Recent Announcements</h5>
-                {% if announcements %}
-                {% for announcement in announcements %}
-                <div class="mb-2 pb-2 border-bottom border-light">
-                    <h6 class="mb-1">
-                        <span class="badge bg-{{ announcement.get_priority_color }} me-2">{{ announcement.priority }}</span>
-                        {{ announcement.title }}
-                    </h6>
-                    <small class="text-muted">{{ announcement.publish_date|date:"M d, Y" }}</small>
-                </div>
-                {% endfor %}
-                {% else %}
-                <p class="text-muted">No announcements</p>
-                {% endif %}
-            </div>
-        </div>
+    <div class="col-lg-6">
+        <section class="glass-card h-100"><div class="d-flex justify-content-between align-items-start mb-3"><div><span class="section-label">Keep moving</span><h5 class="mt-1 mb-0">Quick actions</h5></div><i class="fa-solid fa-bolt text-muted"></i></div><div class="quick-action-grid"><a class="quick-action" href="{% url 'attendance:attendance_bulk_create' %}"><i class="fa-solid fa-clipboard-check"></i><span>Take attendance</span></a><a class="quick-action" href="{% url 'grades:grade_bulk_create' %}"><i class="fa-solid fa-layer-group"></i><span>Enter grades</span></a><a class="quick-action" href="{% url 'attendance:daily_attendance' %}"><i class="fa-solid fa-calendar-day"></i><span>Daily register</span></a><a class="quick-action" href="{% url 'announcements:announcement_create' %}"><i class="fa-solid fa-bullhorn"></i><span>Post update</span></a></div></section>
     </div>
 </div>
+
+<section class="glass-card mt-4"><div class="d-flex justify-content-between align-items-start mb-3"><div><span class="section-label">School voice</span><h5 class="mt-1 mb-0">Latest announcements</h5></div><a class="small text-decoration-underline" href="{% url 'announcements:announcement_list' %}">All updates</a></div>{% if announcements %}{% for announcement in announcements %}<article class="announcement-row"><div class="announcement-marker marker-{{ announcement.priority|lower }}"></div><div><h6 class="mb-1">{{ announcement.title }}</h6><p class="mb-0 small text-muted">{{ announcement.publish_date|date:"j F Y" }} · {{ announcement.author.get_full_name|default:announcement.author.username }}</p></div></article>{% endfor %}{% else %}<div class="empty-state"><p>No announcements yet.</p></div>{% endif %}</section>
 {% endblock %}

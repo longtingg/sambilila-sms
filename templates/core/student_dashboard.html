@@ -1,175 +1,27 @@
 {% extends 'base.html' %}
 
-{% block title %}Student Dashboard - Sambilila SMS{% endblock %}
+{% block title %}My learning · Sambilila{% endblock %}
+{% block page_kicker %}My learning{% endblock %}
 
 {% block content %}
-<div class="container-fluid">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2><i class="fas fa-user-graduate me-2"></i>Student Dashboard</h2>
-        <span class="badge bg-primary">{{ student.student_id }}</span>
-    </div>
-
-    <!-- Personal Info Card -->
-    <div class="row mb-4">
-        <div class="col-md-4 mb-3">
-            <div class="glass-card">
-                <h5><i class="fas fa-id-card me-2"></i>Student Information</h5>
-                <p class="mb-1"><strong>Name:</strong> {{ user.get_full_name }}</p>
-                <p class="mb-1"><strong>ID:</strong> {{ student.student_id }}</p>
-                <p class="mb-1"><strong>Class:</strong> {{ student.current_class.name|default:"Not Assigned" }}</p>
-                <p class="mb-1"><strong>Enrollment:</strong> {{ student.enrollment_date|date:"M d, Y" }}</p>
-            </div>
-        </div>
-
-        <div class="col-md-4 mb-3">
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <i class="fas fa-calendar-check"></i>
-                </div>
-                <div class="stat-value">{{ attendance_percentage|floatformat:1 }}%</div>
-                <div class="stat-label">Attendance Rate</div>
-                <small class="text-muted">{{ present_days }}/{{ total_days }} days present</small>
-            </div>
-        </div>
-
-        <div class="col-md-4 mb-3">
-            <div class="stat-card">
-                <div class="stat-icon">
-                    <i class="fas fa-book-reader"></i>
-                </div>
-                <div class="stat-value">{{ borrowed_books.count }}</div>
-                <div class="stat-label">Books Borrowed</div>
-            </div>
-        </div>
-    </div>
-
-    <div class="row">
-        <!-- My Subjects -->
-        <div class="col-md-4 mb-4">
-            <div class="glass-card">
-                <h5 class="mb-3"><i class="fas fa-book me-2"></i>My Subjects</h5>
-                {% if my_subjects %}
-                <div class="list-group">
-                    {% for class_subject in my_subjects %}
-                    <div class="list-group-item glass-card mb-2">
-                        <h6 class="mb-1">{{ class_subject.subject.name }}</h6>
-                        <small>{{ class_subject.subject.code }} | {{ class_subject.periods_per_week }} periods/week</small>
-                        <br>
-                        <small class="text-muted">Teacher: {{ class_subject.get_teacher_name }}</small>
-                    </div>
-                    {% endfor %}
-                </div>
-                {% else %}
-                <p class="text-muted">No subjects assigned</p>
-                {% endif %}
-            </div>
-        </div>
-
-        <!-- Recent Grades -->
-        <div class="col-md-4 mb-4">
-            <div class="glass-card">
-                <h5 class="mb-3"><i class="fas fa-chart-bar me-2"></i>Recent Grades</h5>
-                {% if recent_grades %}
-                <div class="table-responsive">
-                    <table class="table table-sm">
-                        <thead>
-                            <tr>
-                                <th>Subject</th>
-                                <th>Type</th>
-                                <th>Score</th>
-                                <th>Grade</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for grade in recent_grades %}
-                            <tr>
-                                <td>{{ grade.subject.code }}</td>
-                                <td><small>{{ grade.get_grade_type_display }}</small></td>
-                                <td>{{ grade.score }}%</td>
-                                <td>
-                                    <span class="badge bg-{% if grade.get_grade_letter == 'A' %}success{% elif grade.get_grade_letter == 'F' %}danger{% else %}warning{% endif %}">
-                                        {{ grade.get_grade_letter }}
-                                    </span>
-                                </td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-                <a href="{% url 'grades:my_grades' %}" class="btn btn-primary btn-sm mt-2">View All Grades</a>
-                {% else %}
-                <p class="text-muted">No grades recorded yet</p>
-                {% endif %}
-            </div>
-        </div>
-
-        <!-- Fee Status & Books -->
-        <div class="col-md-4 mb-4">
-            <div class="glass-card mb-3">
-                <h5 class="mb-3"><i class="fas fa-money-bill-wave me-2"></i>Fee Status</h5>
-                {% if fee_balances %}
-                {% for balance in fee_balances %}
-                <div class="mb-2">
-                    <h6 class="mb-1">{{ balance.fee_structure.name }}</h6>
-                    <div class="progress mb-1" style="height: 20px;">
-                        {% with percentage=balance.amount_paid|floatformat:0 %}
-                        <div class="progress-bar bg-success" style="width: {{ percentage }}%">
-                            K{{ balance.amount_paid }}
-                        </div>
-                        {% endwith %}
-                    </div>
-                    <small class="text-muted">
-                        Total: K{{ balance.total_fee }} | Balance: K{{ balance.balance }}
-                    </small>
-                </div>
-                {% endfor %}
-                {% else %}
-                <p class="text-muted">No fee information available</p>
-                {% endif %}
-            </div>
-
-            <div class="glass-card">
-                <h5 class="mb-3"><i class="fas fa-book me-2"></i>Borrowed Books</h5>
-                {% if borrowed_books %}
-                {% for borrowing in borrowed_books %}
-                <div class="mb-2 pb-2 border-bottom border-light">
-                    <h6 class="mb-1">{{ borrowing.book.title }}</h6>
-                    <small class="text-muted">
-                        Due: {{ borrowing.due_date|date:"M d, Y" }}
-                        {% if borrowing.due_date < today %}
-                        <span class="text-danger">(Overdue)</span>
-                        {% endif %}
-                    </small>
-                </div>
-                {% endfor %}
-                {% else %}
-                <p class="text-muted">No books borrowed</p>
-                {% endif %}
-            </div>
-        </div>
-    </div>
-
-    <!-- Announcements -->
-    <div class="row">
-        <div class="col-12">
-            <div class="glass-card">
-                <h5 class="mb-3"><i class="fas fa-bullhorn me-2"></i>Announcements</h5>
-                {% if announcements %}
-                {% for announcement in announcements %}
-                <div class="mb-3 pb-2 border-bottom border-light">
-                    <h6 class="mb-1">
-                        <span class="badge bg-{{ announcement.get_priority_color }} me-2">{{ announcement.priority }}</span>
-                        {{ announcement.title }}
-                    </h6>
-                    <p class="mb-1 small">{{ announcement.content|truncatewords:30 }}</p>
-                    <small class="text-muted">{{ announcement.publish_date|date:"M d, Y" }}</small>
-                </div>
-                {% endfor %}
-                {% else %}
-                <p class="text-muted">No announcements</p>
-                {% endif %}
-            </div>
-        </div>
-    </div>
+<div class="dashboard-hero">
+    <div><span class="eyebrow">Learner workspace · {{ today|date:"j F Y" }}</span><h1>Keep growing, {{ user.first_name|default:user.username }}.</h1><p>Your learning snapshot, without the noise. Small steps add up.</p></div>
+    <div class="hero-meta"><strong>{{ attendance_percentage|default:0 }}%</strong><span>attendance across {{ total_days|default:0 }} recorded days</span></div>
 </div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-icon"><i class="fa-solid fa-calendar-check"></i></div><div class="stat-value">{{ attendance_percentage|default:0 }}%</div><div class="stat-label">Attendance</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div><div class="stat-value">{{ present_days|default:0 }}</div><div class="stat-label">Days present</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-icon"><i class="fa-solid fa-book-open"></i></div><div class="stat-value">{{ my_subjects|length|default:0 }}</div><div class="stat-label">Current subjects</div></div></div>
+    <div class="col-6 col-xl-3"><div class="stat-card"><div class="stat-icon"><i class="fa-solid fa-bookmark"></i></div><div class="stat-value">{{ borrowed_books|length|default:0 }}</div><div class="stat-label">Books on loan</div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7"><section class="glass-card h-100"><div class="d-flex justify-content-between align-items-start mb-3"><div><span class="section-label">Assessment pulse</span><h5 class="mt-1 mb-0">Recent grades</h5></div><a class="small text-decoration-underline" href="{% url 'grades:my_grades' %}">Full report</a></div>{% if recent_grades %}<div class="table-responsive"><table class="table table-hover"><thead><tr><th>Subject</th><th>Score</th><th>Grade</th><th>Date</th></tr></thead><tbody>{% for grade in recent_grades %}<tr><td><strong>{{ grade.subject.name }}</strong><small class="d-block">{{ grade.subject.code }}</small></td><td>{{ grade.score }}%</td><td><span class="badge bg-{% if grade.score >= 70 %}success{% elif grade.score >= 50 %}warning{% else %}danger{% endif %}">{{ grade.get_grade_letter }}</span></td><td class="text-muted">{{ grade.date_recorded|date:"j M" }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state"><i class="fa-solid fa-chart-line"></i><p>Your grades will appear here when they are recorded.</p></div>{% endif %}</section></div>
+    <div class="col-lg-5"><section class="glass-card h-100"><div class="d-flex justify-content-between align-items-start mb-3"><div><span class="section-label">Your place</span><h5 class="mt-1 mb-0">Class snapshot</h5></div><i class="fa-solid fa-people-group text-muted"></i></div><div class="student-class-card"><span class="class-avatar">{{ my_class.grade|default:'—' }}</span><div><strong>{{ my_class.name|default:'Class not assigned' }}</strong><span>{{ my_class.stream|default:'Your class details will appear here' }}</span></div></div><div class="student-progress"><div class="d-flex justify-content-between small"><span>Attendance progress</span><strong>{{ attendance_percentage|default:0 }}%</strong></div><div class="progress"><div class="progress-bar" style="width: {{ attendance_percentage|default:0 }}%"></div></div></div><a class="btn btn-outline-primary btn-sm mt-3" href="{% url 'attendance:my_attendance' %}">View attendance</a></section></div>
+    <div class="col-lg-6"><section class="glass-card h-100"><div class="d-flex justify-content-between align-items-start mb-3"><div><span class="section-label">Read widely</span><h5 class="mt-1 mb-0">Books on loan</h5></div><a class="small text-decoration-underline" href="{% url 'library:book_list' %}">Library</a></div>{% if borrowed_books %}{% for borrowing in borrowed_books %}<div class="class-row"><span class="book-cover"><i class="fa-solid fa-book"></i></span><span><strong>{{ borrowing.book.title }}</strong><small>Due {{ borrowing.due_date|date:"j F Y" }}{% if borrowing.due_date < today %} · overdue{% endif %}</small></span></div>{% endfor %}{% else %}<div class="empty-state"><i class="fa-solid fa-book-open"></i><p>No books on loan right now.</p></div>{% endif %}</section></div>
+    <div class="col-lg-6"><section class="glass-card h-100"><div class="d-flex justify-content-between align-items-start mb-3"><div><span class="section-label">Plan ahead</span><h5 class="mt-1 mb-0">Fee balances</h5></div><i class="fa-solid fa-coins text-muted"></i></div>{% if fee_balances %}<div class="balance-list">{% for balance in fee_balances %}<div class="balance-row"><span><strong>{{ balance.fee_structure.name }}</strong><small>{{ balance.fee_structure.get_term_display }} · {{ balance.fee_structure.year }}</small></span><strong class="{% if balance.balance > 0 %}balance-due{% else %}balance-clear{% endif %}">K{{ balance.balance }}</strong></div>{% endfor %}</div>{% else %}<div class="empty-state"><i class="fa-solid fa-circle-check"></i><p>No fee balances recorded.</p></div>{% endif %}</section></div>
+</div>
+
+<section class="glass-card mt-4"><div class="d-flex justify-content-between align-items-start mb-3"><div><span class="section-label">Stay connected</span><h5 class="mt-1 mb-0">Latest announcements</h5></div><a class="small text-decoration-underline" href="{% url 'announcements:announcement_list' %}">All updates</a></div>{% if announcements %}{% for announcement in announcements %}<article class="announcement-row"><div class="announcement-marker marker-{{ announcement.priority|lower }}"></div><div><h6 class="mb-1">{{ announcement.title }}</h6><p class="mb-0 small text-muted">{{ announcement.publish_date|date:"j F Y" }}</p></div></article>{% endfor %}{% else %}<div class="empty-state"><p>No announcements yet.</p></div>{% endif %}</section>
 {% endblock %}

@@ -1,51 +1,62 @@
-// Auto-dismiss alerts after 5 seconds
-document.addEventListener('DOMContentLoaded', function() {
-    setTimeout(function() {
-        const alerts = document.querySelectorAll('.alert');
-        alerts.forEach(function(alert) {
-            const bsAlert = new bootstrap.Alert(alert);
-            bsAlert.close();
-        });
-    }, 5000);
-});
+document.addEventListener('DOMContentLoaded', () => {
+    const sidebar = document.querySelector('#appSidebar');
+    const backdrop = document.querySelector('.sidebar-backdrop');
+    const setSidebar = (open) => {
+        sidebar?.classList.toggle('is-open', open);
+        backdrop?.classList.toggle('is-visible', open);
+        document.body.classList.toggle('nav-open', open);
+    };
 
-// Add active class to current nav item
-document.addEventListener('DOMContentLoaded', function() {
-    const currentPath = window.location.pathname;
-    const navLinks = document.querySelectorAll('.nav-link');
-
-    navLinks.forEach(function(link) {
-        if (link.getAttribute('href') === currentPath) {
-            link.classList.add('active');
-        }
+    document.querySelectorAll('[data-sidebar-open]').forEach((button) => {
+        button.addEventListener('click', () => setSidebar(true));
     });
-});
+    document.querySelectorAll('[data-sidebar-close]').forEach((button) => {
+        button.addEventListener('click', () => setSidebar(false));
+    });
+    document.querySelectorAll('.side-nav-link').forEach((link) => {
+        const path = link.dataset.navPath;
+        if (path && window.location.pathname.startsWith(path)) link.classList.add('active');
+        link.addEventListener('click', () => setSidebar(false));
+    });
 
-// Form validation
-(function() {
-    'use strict';
-    window.addEventListener('load', function() {
-        const forms = document.getElementsByClassName('needs-validation');
-        Array.prototype.filter.call(forms, function(form) {
-            form.addEventListener('submit', function(event) {
-                if (form.checkValidity() === false) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                }
-                form.classList.add('was-validated');
-            }, false);
-        });
-    }, false);
-})();
+    document.querySelectorAll('[data-dismiss-alert]').forEach((button) => {
+        button.addEventListener('click', () => button.closest('.app-alert')?.remove());
+    });
+    window.setTimeout(() => document.querySelectorAll('.app-alert').forEach((alert) => alert.remove()), 6500);
 
-// Confirm delete actions
-document.addEventListener('DOMContentLoaded', function() {
-    const deleteButtons = document.querySelectorAll('.btn-danger');
-    deleteButtons.forEach(function(button) {
-        button.addEventListener('click', function(e) {
-            if (!confirm('Are you sure you want to delete this item? This action cannot be undone.')) {
-                e.preventDefault();
+    document.querySelectorAll('form.needs-validation').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
             }
+            form.classList.add('was-validated');
         });
+    });
+
+    document.querySelectorAll('[data-table-search]').forEach((input) => {
+        input.addEventListener('input', () => {
+            const query = input.value.trim().toLowerCase();
+            const rows = document.querySelectorAll('table tbody tr');
+            rows.forEach((row) => {
+                row.hidden = query !== '' && !row.textContent.toLowerCase().includes(query);
+            });
+        });
+    });
+
+    document.querySelectorAll('a.btn-danger, button.btn-danger, [data-confirm]').forEach((button) => {
+        button.addEventListener('click', (event) => {
+            const prompt = button.dataset.confirm || 'Are you sure you want to continue? This action cannot be undone.';
+            if (!window.confirm(prompt)) event.preventDefault();
+        });
+    });
+
+    const commandSearch = document.querySelector('.topbar-search input');
+    document.addEventListener('keydown', (event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+            event.preventDefault();
+            commandSearch?.focus();
+        }
+        if (event.key === 'Escape' && sidebar?.classList.contains('is-open')) setSidebar(false);
     });
 });
