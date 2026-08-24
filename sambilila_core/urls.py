@@ -2,11 +2,17 @@ from django.contrib import admin
 from django.urls import path, include
 from . import views as core_views
 from . import public_views
+from . import pdf_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', core_views.home_redirect, name='home'),
     path('api/public-news/', public_views.public_news, name='public_news'),
+    path('downloads/report-card/<int:student_id>.pdf', pdf_views.report_card_pdf, name='report_card_pdf'),
+    path('downloads/report-cards.pdf', pdf_views.report_cards_pdf, name='report_cards_pdf'),
+    path('downloads/report-cards/<int:class_id>.pdf', pdf_views.report_cards_pdf, name='class_report_cards_pdf'),
+    path('downloads/class-list.pdf', pdf_views.class_list_pdf, name='class_list_pdf'),
+    path('downloads/class-list/<int:class_id>.pdf', pdf_views.class_list_pdf, name='class_class_list_pdf'),
     path('dashboard/', core_views.dashboard, name='dashboard'),
     path('accounts/', include('accounts.urls')),
     path('students/', include('students.urls')),

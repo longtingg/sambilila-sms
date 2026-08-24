@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+PROJECT_DIR="/home/encrypted/sambilila-sms"
+TARGET="$PROJECT_DIR/sambilila_core/urls.py"
+BACKUP_DIR="$PROJECT_DIR/.sambilila-backups/pdf-30_patch_pdf_urls-$(date +%Y%m%d-%H%M%S)-$$"
+BACKUP_TARGET="$BACKUP_DIR/sambilila_core/urls.py"
+
+if [[ ! -d "$PROJECT_DIR" ]]; then
+    echo "ERROR: Missing project directory: $PROJECT_DIR" >&2
+    exit 1
+fi
+
+if [[ -f "$TARGET" ]] && grep -Fq 'downloads/report-cards.pdf' "$TARGET"; then
+    echo "30_patch_pdf_urls.sh: already installed; no change made."
+    exit 0
+fi
+
+
+mkdir -p "$(dirname "$TARGET")" "$(dirname "$BACKUP_TARGET")"
+if [[ -f "$TARGET" ]]; then
+    cp -a "$TARGET" "$BACKUP_TARGET"
+    echo "Backup created at $BACKUP_TARGET"
+fi
+printf '%s' 'ZnJvbSBkamFuZ28uY29udHJpYiBpbXBvcnQgYWRtaW4KZnJvbSBkamFuZ28udXJscyBpbXBvcnQgcGF0aCwgaW5jbHVkZQpmcm9tIC4gaW1wb3J0IHZpZXdzIGFzIGNvcmVfdmlld3MKZnJvbSAuIGltcG9ydCBwdWJsaWNfdmlld3MKZnJvbSAuIGltcG9ydCBwZGZfdmlld3MKCnVybHBhdHRlcm5zID0gWwogICAgcGF0aCgnYWRtaW4vJywgYWRtaW4uc2l0ZS51cmxzKSwKICAgIHBhdGgoJycsIGNvcmVfdmlld3MuaG9tZV9yZWRpcmVjdCwgbmFtZT0naG9tZScpLAogICAgcGF0aCgnYXBpL3B1YmxpYy1uZXdzLycsIHB1YmxpY192aWV3cy5wdWJsaWNfbmV3cywgbmFtZT0ncHVibGljX25ld3MnKSwKICAgIHBhdGgoJ2Rvd25sb2Fkcy9yZXBvcnQtY2FyZC88aW50OnN0dWRlbnRfaWQ+LnBkZicsIHBkZl92aWV3cy5yZXBvcnRfY2FyZF9wZGYsIG5hbWU9J3JlcG9ydF9jYXJkX3BkZicpLAogICAgcGF0aCgnZG93bmxvYWRzL3JlcG9ydC1jYXJkcy5wZGYnLCBwZGZfdmlld3MucmVwb3J0X2NhcmRzX3BkZiwgbmFtZT0ncmVwb3J0X2NhcmRzX3BkZicpLAogICAgcGF0aCgnZG93bmxvYWRzL3JlcG9ydC1jYXJkcy88aW50OmNsYXNzX2lkPi5wZGYnLCBwZGZfdmlld3MucmVwb3J0X2NhcmRzX3BkZiwgbmFtZT0nY2xhc3NfcmVwb3J0X2NhcmRzX3BkZicpLAogICAgcGF0aCgnZG93bmxvYWRzL2NsYXNzLWxpc3QucGRmJywgcGRmX3ZpZXdzLmNsYXNzX2xpc3RfcGRmLCBuYW1lPSdjbGFzc19saXN0X3BkZicpLAogICAgcGF0aCgnZG93bmxvYWRzL2NsYXNzLWxpc3QvPGludDpjbGFzc19pZD4ucGRmJywgcGRmX3ZpZXdzLmNsYXNzX2xpc3RfcGRmLCBuYW1lPSdjbGFzc19jbGFzc19saXN0X3BkZicpLAogICAgcGF0aCgnZGFzaGJvYXJkLycsIGNvcmVfdmlld3MuZGFzaGJvYXJkLCBuYW1lPSdkYXNoYm9hcmQnKSwKICAgIHBhdGgoJ2FjY291bnRzLycsIGluY2x1ZGUoJ2FjY291bnRzLnVybHMnKSksCiAgICBwYXRoKCdzdHVkZW50cy8nLCBpbmNsdWRlKCdzdHVkZW50cy51cmxzJykpLAogICAgcGF0aCgndGVhY2hlcnMvJywgaW5jbHVkZSgndGVhY2hlcnMudXJscycpKSwKICAgIHBhdGgoJ2NvdXJzZXMvJywgaW5jbHVkZSgnY291cnNlcy51cmxzJykpLAogICAgcGF0aCgnZ3JhZGVzLycsIGluY2x1ZGUoJ2dyYWRlcy51cmxzJykpLAogICAgcGF0aCgnYXR0ZW5kYW5jZS8nLCBpbmNsdWRlKCdhdHRlbmRhbmNlLnVybHMnKSksCiAgICBwYXRoKCdhbm5vdW5jZW1lbnRzLycsIGluY2x1ZGUoJ2Fubm91bmNlbWVudHMudXJscycpKSwKICAgIHBhdGgoJ2ZlZXMvJywgaW5jbHVkZSgnZmVlcy51cmxzJykpLAogICAgcGF0aCgnbGlicmFyeS8nLCBpbmNsdWRlKCdsaWJyYXJ5LnVybHMnKSksCl0KCmhhbmRsZXI0MDMgPSAnc2FtYmlsaWxhX2NvcmUudmlld3MuY3VzdG9tXzQwMycKaGFuZGxlcjQwNCA9ICdzYW1iaWxpbGFfY29yZS52aWV3cy5jdXN0b21fNDA0JwpoYW5kbGVyNTAwID0gJ3NhbWJpbGlsYV9jb3JlLnZpZXdzLmN1c3RvbV81MDAnCg==' | base64 -d > "$TARGET"
+printf '%s installed at %s\n' "30_patch_pdf_urls.sh" "$TARGET"

@@ -11,6 +11,11 @@
         </a>
     </div>
 
+    <div class="glass-card mb-4 staff-download-panel">
+        <div class="staff-download-copy"><span class="section-label">Offline records</span><h5 class="mb-1 mt-1">Download school documents</h5><p class="text-muted small mb-0">PDFs are generated for offline filing and printing.</p></div>
+        <div class="staff-download-actions">{% if is_school_admin %}<a class="btn btn-primary btn-sm" href="{% url 'class_list_pdf' %}"><i class="fa-regular fa-address-book me-2"></i>Whole-school class list</a><a class="btn btn-outline-primary btn-sm" href="{% url 'report_cards_pdf' %}"><i class="fa-regular fa-file-lines me-2"></i>Whole-school report cards</a>{% else %}{% for class_obj in managed_classes %}<a class="btn btn-outline-primary btn-sm" href="{% url 'class_class_list_pdf' class_obj.id %}"><i class="fa-regular fa-address-book me-2"></i>{{ class_obj.get_full_name }} list</a><a class="btn btn-outline-primary btn-sm" href="{% url 'class_report_cards_pdf' class_obj.id %}"><i class="fa-regular fa-file-lines me-2"></i>{{ class_obj.get_full_name }} reports</a>{% empty %}<span class="text-muted small">No assigned class is available.</span>{% endfor %}{% endif %}</div>
+    </div>
+
     <div class="glass-card mb-4">
         <form method="get" class="row g-3">
             <div class="col-md-4">

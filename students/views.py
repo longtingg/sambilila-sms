@@ -10,6 +10,7 @@ from .models import Student
 from .forms import StudentForm, StudentEnrollmentForm
 from django.db import models as db_models
 from grades.reporting import latest_published_report_card
+from courses.models import Class
 
 @method_decorator([login_required, role_required(['admin','teacher'])], name='dispatch')
 class StudentListView(ListView):
@@ -21,6 +22,15 @@ class StudentListView(ListView):
         if grade: qs = qs.filter(current_class__grade=grade)
         if search: qs = qs.filter(db_models.Q(user__first_name__icontains=search)|db_models.Q(user__last_name__icontains=search)|db_models.Q(student_id__icontains=search))
         return qs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.request.user.role == 'teacher':
+            context['managed_classes'] = Class.objects.filter(class_teacher=self.request.user, is_active=True)
+        else:
+            context['managed_classes'] = Class.objects.filter(is_active=True)
+        context['is_school_admin'] = self.request.user.role == 'admin' or self.request.user.is_superuser
+        return context
 
 @method_decorator([login_required, role_required(['admin'])], name='dispatch')
 class StudentCreateView(CreateView):

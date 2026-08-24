@@ -106,3 +106,40 @@ class ReportCardTests(TestCase):
         self.client.force_login(other_teacher)
         response = self.client.post(reverse('grades:send_report_card', args=[self.student.id, 'email']))
         self.assertEqual(response.status_code, 403)
+
+    def test_assigned_teacher_can_download_class_list_pdf(self):
+        self.client.force_login(self.teacher)
+        response = self.client.get(reverse('class_class_list_pdf', args=[self.class_obj.id]))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'application/pdf')
+        self.assertTrue(response.content.startswith(b'%PDF'))
+
+    def test_admin_can_download_whole_school_class_list_pdf(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse('class_list_pdf'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'application/pdf')
+        self.assertTrue(response.content.startswith(b'%PDF'))
+
+    def test_teacher_cannot_download_another_class_pdf(self):
+        other_teacher = User.objects.create_user(username='another-teacher', password='StrongPass123!', role='teacher')
+        other_class = Class.objects.create(name='Grade 11 Regular B', grade='11', stream='REGULAR', class_teacher=other_teacher)
+        self.client.force_login(self.teacher)
+        response = self.client.get(reverse('class_class_list_pdf', args=[other_class.id]))
+        self.assertEqual(response.status_code, 403)
+
+    def test_report_card_pdf_is_available_for_admin(self):
+        report_card = ReportCard.objects.create(
+            student=self.student,
+            class_obj=self.class_obj,
+            term='1',
+            year=2026,
+            average_score=82,
+            is_published=True,
+        )
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse('report_card_pdf', args=[self.student.id]))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'application/pdf')
+        self.assertTrue(response.content.startswith(b'%PDF'))
+        self.assertIn('report-card-', response['Content-Disposition'])
