@@ -64,7 +64,8 @@ else
 
     # Merge tracked source files. The archive does not contain .env, db.sqlite3,
     # media, or staticfiles because those are intentionally ignored by Git.
-    cp -a "$SOURCE_DIR"/. "$PROJECT_DIR"/
+    # Do not overwrite this running helper while Bash is executing it.
+    tar -C "$SOURCE_DIR" --exclude='deploy_public_home.sh' -cf - . | tar -C "$PROJECT_DIR" -xf -
 
     # Restore production-only files explicitly as a second safety measure.
     for item in .env db.sqlite3 media staticfiles audit.log; do
