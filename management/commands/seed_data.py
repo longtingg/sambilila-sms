@@ -10,7 +10,7 @@ from teachers.models import Teacher
 User = get_user_model()
 
 class Command(BaseCommand):
-    help = 'Seed the database with initial data for Sambilila School Management System'
+    help = 'Seed the database with initial data for Sambilila Core'
 
     def handle(self, *args, **kwargs):
         self.stdout.write('Starting database seeding...')

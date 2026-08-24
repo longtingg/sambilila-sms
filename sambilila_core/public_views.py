@@ -30,7 +30,7 @@ def public_news(request):
         try:
             request_obj = urllib.request.Request(
                 feed_url,
-                headers={"User-Agent": "Sambilila-Academy/1.0 public news reader"},
+                headers={"User-Agent": "Sambilila-Core/1.0 public news reader"},
             )
             with urllib.request.urlopen(request_obj, timeout=4) as response:
                 root = ET.fromstring(response.read(250_000))

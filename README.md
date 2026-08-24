@@ -1,5 +1,5 @@
 
-# Sambilila School Management System
+# Sambilila Core
 
 A comprehensive web-based school management system for Zambian secondary schools following the Competency-Based Curriculum (CBC).
 
@@ -115,13 +115,13 @@ Student Dashboard
 
 https://screenshots/student_dashboard.png
 
-© 2026 Sambilila School Management System | Developed by Musonda Chawe
+© 2026 Sambilila Core | Developed by Musonda Chawe
 EOF
 
 
 
 
-**PROJECT TITLE:** Sambilila School Management System
+**PROJECT TITLE:** Sambilila Core
 **STUDENT NAME:** Musonda Chawe
 **STUDENT ID:** 24409104688
 **COLLEGE:** Evelyn Hone College of Applied Arts and Commerce
@@ -136,7 +136,7 @@ EOF
 
 ## ABSTRACT
 
-The Sambilila School Management System is a comprehensive web-based platform designed to digitize and streamline school administrative processes for Zambian secondary schools following the Competency-Based Curriculum (CBC). The system was developed using Django 5.0.1 and Python 3.13, deployed on PythonAnywhere cloud platform at encrypted.pythonanywhere.com.
+The Sambilila Core is a comprehensive web-based platform designed to digitize and streamline school administrative processes for Zambian secondary schools following the Competency-Based Curriculum (CBC). The system was developed using Django 5.0.1 and Python 3.13, deployed on PythonAnywhere cloud platform at encrypted.pythonanywhere.com.
 
 The development journey involved significant troubleshooting and problem-solving, including package compatibility issues with Python 3.13, database field naming conflicts with encrypted properties, and deployment configuration challenges. Despite these obstacles, the system successfully implements all required modules with five mandatory security features: robust authentication with account lockout, AES-256-CBC encryption for sensitive data, role-based access control, comprehensive input validation, and blockchain-style audit logging.
 
@@ -719,7 +719,7 @@ Modern glass-morphism design with animated backgrounds
 
 ### 7.1 Summary of Achievements
 
-The Sambilila School Management System project successfully delivered:
+The Sambilila Core project successfully delivered:
 
 1. ✅ A fully functional web-based school management platform
 2. ✅ Implementation of all 8 required modules with complete CRUD
