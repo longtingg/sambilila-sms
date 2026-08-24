@@ -9,6 +9,7 @@ from accounts.models import AuditLog, User
 from .models import Student
 from .forms import StudentForm, StudentEnrollmentForm
 from django.db import models as db_models
+from grades.reporting import latest_published_report_card
 
 @method_decorator([login_required, role_required(['admin','teacher'])], name='dispatch')
 class StudentListView(ListView):
@@ -40,6 +41,12 @@ class StudentCreateView(CreateView):
 @method_decorator([login_required, role_required(['admin','teacher'])], name='dispatch')
 class StudentDetailView(DetailView):
     model = Student; template_name = 'students/student_detail.html'; context_object_name = 'student'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['report_card'] = latest_published_report_card(self.object)
+        context['can_send_report'] = self.request.user.role in {'admin', 'teacher'} or self.request.user.is_superuser
+        return context
 
 @method_decorator([login_required, role_required(['admin'])], name='dispatch')
 class StudentUpdateView(UpdateView):

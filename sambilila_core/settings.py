@@ -124,6 +124,21 @@ LOGIN_ATTEMPTS_TIMEOUT = 900
 
 CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in config('CSRF_TRUSTED_ORIGINS', default='').split(',') if origin.strip()]
 
+# Optional report-card delivery channels. Keep all secrets in .env on PythonAnywhere.
+EMAIL_BACKEND = config('EMAIL_BACKEND', default='django.core.mail.backends.smtp.EmailBackend')
+EMAIL_HOST = config('EMAIL_HOST', default='')
+EMAIL_PORT = config('EMAIL_PORT', default=587, cast=int)
+EMAIL_USE_TLS = config('EMAIL_USE_TLS', default=True, cast=bool)
+EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='')
+EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='')
+DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default=EMAIL_HOST_USER or 'no-reply@sambilila-core.example')
+WHATSAPP_API_URL = config('WHATSAPP_API_URL', default='')
+WHATSAPP_ACCESS_TOKEN = config('WHATSAPP_ACCESS_TOKEN', default='')
+SMS_GATEWAY_URL = config('SMS_GATEWAY_URL', default='')
+SMS_GATEWAY_USERNAME = config('SMS_GATEWAY_USERNAME', default='')
+SMS_GATEWAY_PASSWORD = config('SMS_GATEWAY_PASSWORD', default='')
+SMS_GATEWAY_FROM = config('SMS_GATEWAY_FROM', default='')
+
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,

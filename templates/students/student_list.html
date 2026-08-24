@@ -56,8 +56,11 @@
                         <td>{{ student.get_gender_display }}</td>
                         <td>{{ student.enrollment_date|date:"M d, Y" }}</td>
                         <td>
-                            <a href="{% url 'students:student_detail' student.id %}" class="btn btn-sm btn-info">
+                            <a href="{% url 'students:student_detail' student.id %}" class="btn btn-sm btn-info" title="View student">
                                 <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{% url 'grades:report_card' student.id %}" class="btn btn-sm btn-primary" title="Open report card">
+                                <i class="fa-regular fa-file-lines"></i>
                             </a>
                             <a href="{% url 'students:student_update' student.id %}" class="btn btn-sm btn-warning">
                                 <i class="fas fa-edit"></i>

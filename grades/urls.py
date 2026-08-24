@@ -8,4 +8,5 @@ urlpatterns = [
     path('<int:pk>/update/', views.grade_update, name='grade_update'),
     path('report-card/', views.report_card_view, name='my_grades'),
     path('report-card/<int:student_id>/', views.report_card_view, name='report_card'),
+    path('report-card/<int:student_id>/send/<str:channel>/', views.send_report_card, name='send_report_card'),
 ]

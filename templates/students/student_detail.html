@@ -16,6 +16,11 @@
                 <p><strong>Enrollment Date:</strong> {{ student.enrollment_date }}</p>
                 <p><strong>Email:</strong> {{ student.user.email }}</p>
             </div>
+            <div class="glass-card mt-3 report-status-card">
+                <span class="section-label">Academic record</span>
+                <h5 class="mt-2 mb-2"><i class="fa-regular fa-file-lines me-2"></i>Report card</h5>
+                {% if report_card %}<p class="text-muted small mb-3">{{ report_card.get_term_display }} {{ report_card.year }} · Published</p><a class="btn btn-primary btn-sm" href="{% url 'grades:report_card' student.id %}">Open report card</a>{% else %}<p class="text-muted small mb-0">No published report card yet. Contact the grade teacher for an update.</p>{% endif %}
+            </div>
         </div>
 
         <div class="col-md-8">

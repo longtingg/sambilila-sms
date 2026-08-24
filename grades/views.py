@@ -1,9 +1,13 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied
+from django.views.decorators.http import require_POST
 from accounts.decorators import role_required
 from .models import Grade, ReportCard
 from .forms import GradeForm, GradeBulkForm
+from .delivery import DeliveryError, send_email_report_card, send_sms_report_card, send_whatsapp_report_card
+from .reporting import build_grade_rows, latest_published_report_card, report_card_average
 from students.models import Student
 from django.db import models as db_models
 
@@ -73,11 +77,59 @@ def grade_update(request, pk):
 @login_required
 def report_card_view(request, student_id=None):
     if request.user.role == 'student':
-        student = request.user.student_profile
+        try:
+            student = request.user.student_profile
+        except Student.DoesNotExist:
+            student = None
+        if student is None:
+            messages.info(request, 'Your student profile is not ready yet. Please contact the school office.')
+            return redirect('dashboard')
     elif student_id:
-        student = get_object_or_404(Student, id=student_id)
+        student = get_object_or_404(Student.objects.select_related('user', 'current_class'), id=student_id)
     else:
-        messages.error(request, 'Student not found')
+        messages.info(request, 'Choose a student to view a report card.')
         return redirect('dashboard')
-    grades = Grade.objects.filter(student=student)
-    return render(request, 'grades/report_card.html', {'student': student, 'grades': grades})
+
+    report_card = latest_published_report_card(student)
+    grade_rows = build_grade_rows(report_card)
+    context = {
+        'student': student,
+        'report_card': report_card,
+        'grade_rows': grade_rows,
+        'average': report_card_average(report_card, grade_rows),
+        'can_send_report': request.user.role in {'admin', 'teacher'} or request.user.is_superuser,
+    }
+    return render(request, 'grades/report_card.html', context)
+
+
+@login_required
+@role_required(['admin', 'teacher'])
+@require_POST
+def send_report_card(request, student_id, channel):
+    if channel not in {'email', 'whatsapp', 'sms'}:
+        raise PermissionDenied('Unsupported report-card delivery channel.')
+
+    student = get_object_or_404(Student.objects.select_related('user', 'current_class'), id=student_id)
+    if request.user.role == 'teacher':
+        if not student.current_class or student.current_class.class_teacher_id != request.user.id:
+            raise PermissionDenied('Only the assigned grade teacher can send this report card.')
+
+    report_card = latest_published_report_card(student)
+    if report_card is None:
+        messages.warning(request, 'No published report card is available yet. Please contact the grade teacher.')
+        return redirect('grades:report_card', student_id=student.id)
+
+    senders = {
+        'email': send_email_report_card,
+        'whatsapp': send_whatsapp_report_card,
+        'sms': send_sms_report_card,
+    }
+    try:
+        recipient = senders[channel](report_card)
+    except DeliveryError as exc:
+        messages.error(request, str(exc))
+        return redirect('grades:report_card', student_id=student.id)
+
+    labels = {'email': 'email', 'whatsapp': 'WhatsApp', 'sms': 'SMS'}
+    messages.success(request, f'Report card sent by {labels[channel]} to {recipient}.')
+    return redirect('grades:report_card', student_id=student.id)
