@@ -9,6 +9,7 @@ from .forms import GradeForm, GradeBulkForm
 from .delivery import DeliveryError, send_email_report_card, send_sms_report_card, send_whatsapp_report_card
 from .reporting import build_grade_rows, latest_published_report_card, report_card_average
 from students.models import Student
+from courses.models import Class
 from django.db import models as db_models
 
 @login_required
@@ -73,6 +74,19 @@ def grade_update(request, pk):
     else:
         form = GradeForm(instance=grade)
     return render(request, 'grades/grade_form.html', {'form': form})
+
+@login_required
+@role_required(['admin', 'teacher'])
+def report_card_workspace(request):
+    if request.user.role == 'teacher':
+        classes = Class.objects.filter(class_teacher=request.user, is_active=True).order_by('grade', 'stream', 'section')
+    else:
+        classes = Class.objects.filter(is_active=True).order_by('grade', 'stream', 'section')
+    return render(request, 'grades/report_card_workspace.html', {
+        'classes': classes,
+        'is_school_admin': request.user.role == 'admin' or request.user.is_superuser,
+    })
+
 
 @login_required
 def report_card_view(request, student_id=None):

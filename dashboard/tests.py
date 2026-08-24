@@ -45,3 +45,17 @@ class DashboardAccessTests(TestCase):
         response = self.client.get(reverse('public_news'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'BBC Africa')
+
+    def test_report_card_navigation_is_role_aware(self):
+        cases = (
+            (self.admin, 'report_card_workspace'),
+            (self.teacher, 'report_card_workspace'),
+            (self.student, 'my_grades'),
+        )
+        for user, route_name in cases:
+            with self.subTest(role=user.role):
+                self.client.force_login(user)
+                response = self.client.get(reverse('dashboard'))
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, 'Report card')
+                self.assertContains(response, reverse(f'grades:{route_name}'))

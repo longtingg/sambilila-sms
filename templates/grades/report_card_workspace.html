@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Report Cards · Sambilila Core{% endblock %}
+{% block page_kicker %}Report cards{% endblock %}
+
+{% block content %}
+<div class="container-fluid report-workspace-page">
+    <div class="dashboard-hero report-workspace-hero"><div><span class="eyebrow">Academic records</span><h1>Report cards, ready when you are.</h1><p>{% if is_school_admin %}Download published report cards and whole-school class lists for offline filing.{% else %}Download published report cards and class lists for the classes assigned to you.{% endif %}</p></div><div class="hero-meta"><strong>{{ classes|length }}</strong><span>{% if is_school_admin %}active classes{% else %}assigned classes{% endif %}</span></div></div>
+
+    {% if is_school_admin %}
+    <section class="glass-card report-workspace-downloads mb-4"><div><span class="section-label">Whole school</span><h2>School-wide downloads</h2><p class="text-muted">These files include every active class in the school.</p></div><div class="report-workspace-actions"><a class="btn btn-primary" href="{% url 'report_cards_pdf' %}"><i class="fa-regular fa-file-pdf me-2"></i>Download all report cards</a><a class="btn btn-outline-primary" href="{% url 'class_list_pdf' %}"><i class="fa-regular fa-address-book me-2"></i>Download whole-school class list</a></div></section>
+    {% endif %}
+
+    <div class="report-class-grid">{% for class_obj in classes %}<section class="glass-card report-class-card"><div class="d-flex justify-content-between gap-3 align-items-start"><div><span class="section-label">Grade {{ class_obj.grade }}</span><h3>{{ class_obj.get_full_name }}</h3><p class="text-muted small mb-0">{{ class_obj.students.count }} active student{{ class_obj.students.count|pluralize }}</p></div><span class="class-avatar">{{ class_obj.grade }}</span></div><div class="report-class-actions"><a class="btn btn-outline-primary btn-sm" href="{% url 'class_report_cards_pdf' class_obj.id %}"><i class="fa-regular fa-file-lines me-2"></i>Report cards</a><a class="btn btn-outline-primary btn-sm" href="{% url 'class_class_list_pdf' class_obj.id %}"><i class="fa-regular fa-address-book me-2"></i>Class list</a></div></section>{% empty %}<section class="glass-card empty-state"><i class="fa-regular fa-folder-open"></i><p>No active classes are assigned to this account yet.</p></section>{% endfor %}</div>
+</div>
+{% endblock %}
