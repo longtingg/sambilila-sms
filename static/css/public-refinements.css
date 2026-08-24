@@ -1,0 +1,17 @@
+/* Final public-shell overrides: loaded after custom.css for deterministic precedence. */
+.public-topbar { gap: 30px; }
+.public-nav { display: flex; flex: 0 0 auto; align-items: center; gap: 40px !important; margin-left: auto; margin-right: 34px !important; }
+.public-nav a:not(.btn) { display: inline-block; white-space: nowrap; font-size: 13px; }
+.public-nav .btn { display: inline-flex; align-items: center; justify-content: center; min-width: 92px; margin-left: 12px !important; padding: 9px 20px; }
+.public-footer-main { align-items: flex-start; }
+.public-footer-links { display: grid !important; grid-template-columns: minmax(0, 1fr); gap: 12px !important; min-width: min(100%, 380px); }
+.public-footer-links .footer-label { display: block; margin-bottom: 4px; }
+.public-footer-links a { display: block !important; width: fit-content; color: var(--plum-950) !important; font-size: 14px !important; font-weight: 700; line-height: 1.4; }
+.public-footer-bottom { font-size: 12px; }
+@media (max-width: 767px) {
+    .public-topbar { gap: 16px; }
+    .public-nav { gap: 18px !important; margin-right: 0 !important; }
+    .public-nav .btn { min-width: 84px; margin-left: 4px !important; padding-inline: 15px; }
+    .public-footer-links { min-width: 0; }
+    .public-footer-links a { font-size: 14px !important; }
+}
