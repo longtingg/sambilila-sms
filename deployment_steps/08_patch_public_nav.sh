@@ -3,16 +3,17 @@ set -euo pipefail
 
 PROJECT_DIR="/home/encrypted/sambilila-sms"
 TARGET="$PROJECT_DIR/templates/base.html"
-BACKUP_DIR="$PROJECT_DIR/.sambilila-backups/$(date +%Y%m%d-%H%M%S)"
+BACKUP_DIR="$PROJECT_DIR/.sambilila-backups/templates_base.html-$(date +%Y%m%d-%H%M%S)-$$"
+BACKUP_TARGET="$BACKUP_DIR/templates/base.html"
 
 if [[ ! -d "$PROJECT_DIR" ]]; then
     echo "ERROR: Missing project directory: $PROJECT_DIR" >&2
     exit 1
 fi
-mkdir -p "$(dirname "$TARGET")" "$BACKUP_DIR"
+mkdir -p "$(dirname "$TARGET")" "$(dirname "$BACKUP_TARGET")"
 if [[ -e "$TARGET" ]]; then
-    cp -a "$TARGET" "$BACKUP_DIR/"
-    echo "Backed up templates/base.html to $BACKUP_DIR/"
+    cp -a "$TARGET" "$BACKUP_TARGET"
+    echo "Backed up templates/base.html to $BACKUP_TARGET"
 fi
 
 python3 - "$TARGET" <<'PY'
