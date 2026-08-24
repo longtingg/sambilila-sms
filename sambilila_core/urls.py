@@ -1,10 +1,12 @@
 from django.contrib import admin
 from django.urls import path, include
 from . import views as core_views
+from . import public_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', core_views.home_redirect, name='home'),
+    path('api/public-news/', public_views.public_news, name='public_news'),
     path('dashboard/', core_views.dashboard, name='dashboard'),
     path('accounts/', include('accounts.urls')),
     path('students/', include('students.urls')),

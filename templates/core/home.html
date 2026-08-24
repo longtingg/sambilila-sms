@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sambilila · Learning, made visible{% endblock %}
+{% block public_nav %}<a href="#why-sambilila">Why Sambilila</a><a href="{% url 'accounts:login' %}" class="btn btn-primary btn-sm">Sign in</a>{% endblock %}
+{% block extra_css %}<link href="{% static 'css/public-home.css' %}" rel="stylesheet">{% endblock %}
+{% block extra_js %}<script src="{% static 'js/public-home.js' %}"></script>{% endblock %}
+
+{% block content %}
+<div class="home-page">
+    <section class="home-weather-bar" aria-label="Local weather">
+        <div class="weather-copy"><span class="weather-symbol"><i class="fa-solid fa-sun"></i></span><span><strong id="weather-temperature">Checking the weather…</strong><small id="weather-location">Using Lusaka as a starting point</small></span></div>
+        <span class="weather-note" id="weather-note">Allow location access for a more local forecast.</span>
+    </section>
+
+    <section class="home-hero">
+        <div class="home-hero-copy"><span class="section-label">Sambilila Academy</span><h1>Learning is a shared journey.</h1><p>A calm digital home for students, teachers, and the people who help a school move forward.</p><div class="home-actions"><a class="btn btn-primary" href="{% url 'accounts:login' %}">Sign in to Sambilila <i class="fa-solid fa-arrow-right ms-2"></i></a><a class="home-text-link" href="#why-sambilila">See how it works <i class="fa-solid fa-arrow-down ms-1"></i></a></div></div>
+        <div class="home-hero-art" aria-hidden="true"><span class="sun-disc"></span><span class="pattern-line line-one"></span><span class="pattern-line line-two"></span><span class="pattern-dot dot-one"></span><span class="pattern-dot dot-two"></span><strong>01</strong><small>Curiosity<br>becomes<br>capability.</small></div>
+    </section>
+
+    <section class="quote-stage" aria-labelledby="quote-heading">
+        <div class="section-heading-row"><div><span class="section-label">A thought to carry</span><h2 id="quote-heading">Words that keep the light on.</h2></div><span class="slide-status" aria-hidden="true"><span id="quote-index">01</span> / {{ quotes|length|stringformat:'02d' }}</span></div>
+        <div class="quote-slideshow" data-quote-slideshow>{% for quote in quotes %}<article class="quote-slide{% if forloop.first %} is-active{% endif %}" data-quote-slide><span class="quote-kind">{{ quote.kind }}</span><blockquote>“{{ quote.quote }}”</blockquote><div class="quote-attribution"><strong>{{ quote.attribution }}</strong><small>{{ quote.source }}{% if quote.source_url %} · <a href="{{ quote.source_url }}" target="_blank" rel="noopener noreferrer">Read source</a>{% endif %}</small></div></article>{% endfor %}</div>
+        <div class="quote-progress" aria-hidden="true"><span id="quote-progress-bar"></span></div>
+        <p class="slideshow-note">This reflection changes automatically. No controls are needed; take a breath and let the next thought arrive.</p>
+    </section>
+
+    <section class="news-strip" aria-labelledby="news-heading"><div class="news-strip-label"><i class="fa-solid fa-satellite-dish"></i><span id="news-heading">In the world</span><small>Trusted headlines</small></div><div class="news-viewport"><div class="news-track" id="news-track"><span class="news-loading">Loading current headlines…</span></div></div></section>
+
+    <section class="home-three-up" id="why-sambilila"><article class="home-feature feature-plum"><span class="feature-number">01</span><i class="fa-solid fa-compass"></i><h3>Find your way</h3><p>One focused place for the everyday work behind a thriving school.</p></article><article class="home-feature feature-maize"><span class="feature-number">02</span><i class="fa-solid fa-seedling"></i><h3>Grow together</h3><p>Keep progress, people, and possibility visible to the whole community.</p></article><article class="home-feature feature-copper"><span class="feature-number">03</span><i class="fa-solid fa-handshake"></i><h3>Make it count</h3><p>Turn small, consistent actions into a stronger learning experience.</p></article></section>
+
+    <section class="home-cta"><div><span class="section-label">Ready when you are</span><h2>Come on in.</h2><p>Students, teachers, and administrators can sign in to their own workspace.</p></div><a class="btn btn-primary" href="{% url 'accounts:login' %}">Go to sign in <i class="fa-solid fa-arrow-right ms-2"></i></a></section>
+</div>
+{% endblock %}
