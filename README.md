@@ -706,12 +706,12 @@ Modern glass-morphism design with animated backgrounds
 
 | Username | Password | Role | Full Name |
 |----------|----------|------|-----------|
-| admin | root | Admin | System Administrator |
-| teacher1 | Teacher@1234 | Teacher | John Banda |
-| teacher2 | Teacher@1234 | Teacher | Mary Phiri |
-| student1 | Student@1234 | Student | Musonda Chawe |
-| student2 | Student@1234 | Student | Munakeeka Choolwe |
-| student3 | Student@1234 | Student | Sikalyuta Chilala |
+| admin | root | ****** | System Administrator |
+| teacher1 | ********* | Teacher | John Banda |
+| teacher2 | ******** | Teacher | Mary Phiri |
+| student1 | ******** | Student | Musonda Chawe |
+| student2 | ********* | Student | Munakeeka Choolwe |
+| student3 | ********* | Student | Sikalyuta Chilala |
 
 ---
 
